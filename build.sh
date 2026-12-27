@@ -193,14 +193,16 @@ build_blood() {
     local ws=$work/ws-$version
     sh "$src/$version/tools/stage-bootstrap-ws.sh" "$ws" "$src/$version"
     cd "$ws"
-    "$compiler" --db "$work/db-${output##*/}" build --dev blood.drive.main -o "$work/$output"
+    "$compiler" --db "$work/db-${output//\//-}" build --dev blood.drive.main -o "$work/$output"
     "$work/$output" --version
 }
 
 seal() {
-    cd "$work/ws-dev"
-    "$work/out/blood" build --std-store "$work/out/std-store"
-    test -s "$work/out/std-store/sysroot.k2"
+    cd "$work/ws-$target"
+    # Nested distro Clang configs cannot be verified for portable std archives.
+    export CLANG_NO_DEFAULT_CONFIG=1
+    "$release/blood" build --std-store "$release/std-store"
+    test -s "$release/std-store/sysroot.k2"
 }
 
 smoke() {
@@ -209,7 +211,7 @@ smoke() {
     unset BLOOD_STD_STORE
     echo 'Package { name: "app", src: "src", entry: "app.main", batches: [Batch { name: "app", include: ["src/"] }] }' > package.blood
     printf '%s\n' 'namespace app;' 'pub fn main() -> u8 { 37 }' > src/main.blood
-    "$work/out/blood" --db "$work/db-app" build --dev app.main -o "$work/app/example"
+    "$release/blood" --db "$work/db-app-$target" build --dev app.main -o "$work/app/example"
     local rc=0
     ./example || rc=$?
     echo "Standalone program exited $rc (expected 37)"
@@ -254,10 +256,23 @@ stage v19 build_blood v19 "$work/seed" blood19
 export BLOOD_JOBS="$JOBS"
 stage v21 build_blood v21 "$work/blood19" blood21
 stage v22 build_blood v22 "$work/blood21" blood22
-stage dev build_blood dev "$work/blood22" blood-dev
-mkdir -p "$work/out"
-stage self build_blood dev "$work/blood-dev" out/blood
-stage std seal
-stage smoke smoke
+stage v23 build_blood v23 "$work/blood22" blood23
+
+# v0.0.25 names v0.0.23 as its seed. Keep the previous compiler usable
+# while building and sealing a new standard library in an empty directory.
+target=v25
+release=$work/out-$target
+stage "$target" build_blood "$target" "$work/blood23" blood25
+mkdir -p "$release"
+stage "self-$target" build_blood "$target" "$work/blood25" "out-$target/blood"
+stage "std-$target" seal
+stage "smoke-$target" smoke
+
+if [[ -d $work/out && ! -L $work/out ]]; then
+    backup=$(mktemp -d "$work/previous.XXXXXXXX")
+    mv "$work/out" "$backup/out"
+    echo "Previous compiler: $backup/out/blood"
+fi
+ln -sfn "out-$target" "$work/out"
 "$work/out/blood" --version
 echo "Compiler: $work/out/blood"

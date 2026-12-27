@@ -1,6 +1,6 @@
 # bloodstrap
 
-Build the x86-64 Linux Blood compiler from TCC and source archives.
+Build Blood v0.0.25 for x86-64 Linux from TCC and source archives.
 
 ```sh
 tcc -run bootstrap.c
@@ -80,9 +80,10 @@ extraction. GitHub-generated archives can change formatting and fail the check.
 3. GCC 10 builds the X86 backend, Clang, LLD and llvm-ar from LLVM 20.1.8.
    The generated C needs Clang extensions. The driver in `driver/clang`
    selects the newly built GCC runtime and LLD.
-4. Clang compiles the generated C. That compiler builds v0.0.19, which
-   builds v0.0.21, then v0.0.22 and finally the pinned upstream `dev`
-   snapshot `6a50c3c8c8efdcb2fd9b9515f12b33aeb5ba0798`. This extends
+4. Clang compiles the generated C. The resulting compiler builds v0.0.19.
+   The chain continues through v0.0.21, v0.0.22, v0.0.23 and v0.0.25.
+   [Upstream's v0.0.25 seed manifest](https://github.com/anomalyco/blood/blob/427981f4d5a53da52eaa1f70b75170bd23c2de46/.github/release/seed.json)
+   selects v0.0.23, so v0.0.24 is unnecessary. This extends
    [Soccera1's bootstrap](https://github.com/Soccera1/blood/tree/bootstrap-from-blood-z)
    using each revision's own minimal workspace script.
 5. The new compiler builds itself again with `--dev`, seals its standard library
@@ -95,6 +96,11 @@ host utilities. It does not sandbox the build or compare release binaries.
 ## Output and retries
 
 The result is `build/out/blood` with `build/out/std-store/` alongside it.
+Rerun the same command to upgrade an existing build. The script reuses
+completed stages through v0.0.22 and switches `build/out` to `out-v25` only
+after the new compiler passes the standalone test. If the previous output
+was a directory, the script saves it under `build/previous.*/out` and prints
+its location.
 On equipped machines run `build/out/blood --version`. To use the locally
 built LLVM toolchain for subsequent builds, keep the build tree and run
 

@@ -111,7 +111,8 @@ github chicagobuss/blood-z f5da0cdb804c561195a3d44f861af76561a7d6e4 blood-z
 github anomalyco/blood 2d107f137191b2c89b36998034017627a48fbf34 v19
 github anomalyco/blood 37743b769c9addf5c6ed0357caede6d6e8979992 v21
 github anomalyco/blood 0d07ddcf89721ce27cff19f8a346029fc0f28937 v22
-github anomalyco/blood 6a50c3c8c8efdcb2fd9b9515f12b33aeb5ba0798 dev
+github anomalyco/blood f3fc22cb0beab5bef698feaf274a7d472deb61af v23
+github anomalyco/blood 427981f4d5a53da52eaa1f70b75170bd23c2de46 v25
 clang=$(command -v clang || :)
 lld=$(command -v ld.lld || :)
 ar=$(command -v llvm-ar || :)
